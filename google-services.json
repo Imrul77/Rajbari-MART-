@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "745666416446",
+    "project_id": "rajbari-mart-d7d70",
+    "storage_bucket": "rajbari-mart-d7d70.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:745666416446:android:c1490bc0188147b345e66f",
+        "android_client_info": {
+          "package_name": "Rajbari.MART"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJG_L0lhwuNcgMtCA_oSWDTUWLXOgwGtw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
