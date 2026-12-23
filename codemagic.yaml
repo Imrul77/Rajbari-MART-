@@ -13,6 +13,11 @@ workflows:
         script: |
           flutter create --platforms=android --project-name rajbari_mart --org com.rajbarimart .
 
+      - name: Configure Firebase
+        script: |
+          cp android/app/google-services.json android/app/google-services.json
+          echo "Firebase configuration found"
+
       - name: Get packages
         script: flutter pub get
 
