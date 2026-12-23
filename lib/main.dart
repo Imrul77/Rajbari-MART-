@@ -24,45 +24,56 @@ class RajbariMartApp extends StatelessWidget {
   }
 }
 
+class Product {
+  final String name;
+  final String price;
+  final String image;
+  final bool comingSoon;
+
+  const Product({
+    required this.name,
+    required this.price,
+    required this.image,
+    this.comingSoon = false,
+  });
+}
+
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
-  final List<Map<String, dynamic>> products = const [
-    {
-      'name': 'White Polo T-Shirt',
-      'price': '৳550',
-      'icon': Icons.checkroom,
-    },
-    {
-      'name': 'Beige Polo T-Shirt',
-      'price': '৳550',
-      'icon': Icons.checkroom,
-    },
-    {
-      'name': '3 Polo T-Shirts Pack',
-      'price': '৳999',
-      'icon': Icons.shopping_bag,
-    },
-    {
-      'name': 'Green T-Shirt',
-      'price': '৳390',
-      'icon': Icons.checkroom,
-    },
-    {
-      'name': 'Black Polo T-Shirt',
-      'price': '৳550',
-      'icon': Icons.checkroom,
-    },
-    {
-      'name': 'শৈশবের স্মৃতি কটকটি',
-      'price': 'COMING SOON',
-      'icon': Icons.cake,
-    },
+  static const products = [
+    Product(
+      name: 'White Polo T-Shirt',
+      price: '৳550',
+      image: 'lib/white_polo.png',
+    ),
+    Product(
+      name: 'Beige Polo T-Shirt',
+      price: '৳550',
+      image: 'lib/beige_polo.png',
+    ),
+    Product(
+      name: '3 Polo T-Shirts Pack',
+      price: '৳999',
+      image: 'lib/three_polos.jpg',
+    ),
+    Product(
+      name: 'Black Polo T-Shirt',
+      price: '৳550',
+      image: 'lib/black_polo.png',
+    ),
+    Product(
+      name: 'শৈশবের স্মৃতি কটকটি',
+      price: 'শীঘ্রই আসছে',
+      image: 'lib/kottokti.png',
+      comingSoon: true,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0755A5),
         foregroundColor: Colors.white,
@@ -83,29 +94,35 @@ class HomePage extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(24),
-              color: const Color(0xFFEAF3FF),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.all(18),
+              color: Colors.white,
+              child: Column(
                 children: [
-                  Text(
-                    'Welcome to RAJBARI MART',
+                  Image.asset(
+                    'lib/logo.png',
+                    height: 85,
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.store, size: 65),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'RAJBARI MART',
                     style: TextStyle(
-                      fontSize: 22,
+                      fontSize: 23,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0755A5),
                     ),
                   ),
-                  SizedBox(height: 10),
-                  Text(
-                    'RAJBARI MART আপনার পছন্দের কেনাকাটা, এখন আরও সহজ!',
-                    style: TextStyle(fontSize: 15),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'আপনার পছন্দের কেনাকাটা, এখন আরও সহজ!',
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
             ),
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(16, 22, 16, 12),
               child: Text(
                 'আমাদের পণ্যসমূহ',
                 style: TextStyle(
@@ -122,48 +139,58 @@ class HomePage extends StatelessWidget {
               gridDelegate:
                   const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 0.95,
+                childAspectRatio: 0.68,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
               itemBuilder: (context, index) {
                 final product = products[index];
+
                 return Card(
-                  elevation: 2,
+                  color: Colors.white,
                   clipBehavior: Clip.antiAlias,
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          product['icon'] as IconData,
-                          size: 55,
-                          color: const Color(0xFF0755A5),
+                  elevation: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Image.asset(
+                          product.image,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.image_not_supported),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          product['name'] as String,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Column(
+                          children: [
+                            Text(
+                              product.name,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              product.price,
+                              style: TextStyle(
+                                color: product.comingSoon
+                                    ? Colors.deepOrange
+                                    : const Color(0xFF0755A5),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          product['price'] as String,
-                          style: const TextStyle(
-                            color: Color(0xFF0755A5),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 );
               },
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 25),
           ],
         ),
       ),
