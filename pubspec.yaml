@@ -1,7 +1,7 @@
 name: rajbari_mart
 description: RAJBARI MART Shopping App
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  webview_flutter: ^4.13.0
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -18,10 +20,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - lib/logo.png
-    - lib/white_polo.png
-    - lib/beige_polo.png
-    - lib/black_polo.png
-    - lib/three_polos.jpg
-    - lib/kottokti.png
