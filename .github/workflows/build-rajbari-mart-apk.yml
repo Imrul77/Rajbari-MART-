@@ -35,6 +35,25 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name rajbari_mart --org com.rajbarimart .
 
+      - name: Align Android Gradle versions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          settings = Path("android/settings.gradle.kts")
+          source = settings.read_text()
+          source, count = re.subn(r'id\\("com\\.android\\.application"\\) version "[^"]+"', 'id("com.android.application") version "8.9.1"', source, count=1)
+          if count != 1:
+              raise SystemExit("Could not find Android Gradle Plugin version in settings.gradle.kts")
+          settings.write_text(source)
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          source = wrapper.read_text()
+          source, count = re.subn(r'gradle-[0-9.]+-(?:all|bin)\\.zip', 'gradle-8.11.1-all.zip', source, count=1)
+          if count != 1:
+              raise SystemExit("Could not find Gradle distribution URL")
+          wrapper.write_text(source)
+          PY
+
       - name: Set Android application ID
         run: |
           python3 - <<'PY'
