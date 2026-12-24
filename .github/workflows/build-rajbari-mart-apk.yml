@@ -48,8 +48,8 @@ jobs:
                   continue
               source = path.read_text()
               updated, count = re.subn(
-                  r'id\("com\.android\.application"\)\s*version\s*"[^"]+"',
-                  'id("com.android.application") version "8.9.1"',
+                  r'(id\s*\(?\s*["\']com\.android\.application["\']\s*\)?\s*version\s*["\'])[^"\']+(["\'])',
+                  r'\g<1>8.9.1\2',
                   source, count=1)
               if count:
                   path.write_text(updated)
@@ -93,6 +93,31 @@ jobs:
           import re
           s = re.sub(r'android:label="[^"]+"', 'android:label="RAJBARI MART"', s, count=1)
           p.write_text(s)
+          PY
+
+      - name: Apply Rajbari MART launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import xml.etree.ElementTree as ET
+          source = Image.open("lib/logo.png").convert("RGB")
+          sizes = {"mipmap-mdpi":48, "mipmap-hdpi":72, "mipmap-xhdpi":96,
+                   "mipmap-xxhdpi":144, "mipmap-xxxhdpi":192}
+          for folder, size in sizes.items():
+              out = Path("android/app/src/main/res") / folder
+              out.mkdir(parents=True, exist_ok=True)
+              source.resize((size, size), Image.Resampling.LANCZOS).save(out / "ic_launcher.png")
+              source.resize((size, size), Image.Resampling.LANCZOS).save(out / "ic_launcher_round.png")
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          import re
+          text = re.sub(r'android:label="[^"]+"', 'android:label="Rajbari MART"', text, count=1)
+          text = re.sub(r'android:icon="[^"]+"', 'android:icon="@mipmap/ic_launcher"', text, count=1)
+          text = re.sub(r'android:roundIcon="[^"]+"', 'android:roundIcon="@mipmap/ic_launcher_round"', text, count=1)
+          manifest.write_text(text)
+          print("Set display name to Rajbari MART and applied official logo")
           PY
 
       - name: Remove generated placeholder test
