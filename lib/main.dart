@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:file_picker_android/file_picker_android.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -35,6 +38,7 @@ class _ShopWebViewState extends State<ShopWebView> {
   late final WebViewController controller;
   int progress = 0;
   bool failed = false;
+  final FilePickerAndroid androidPicker = FilePickerAndroid();
 
   static final Uri shopUri = Uri.parse('https://rajbarimart.floot.app');
 
@@ -66,7 +70,24 @@ class _ShopWebViewState extends State<ShopWebView> {
           },
         ),
       )
-      ..loadRequest(shopUri);
+      ;
+    unawaited(_configureFilePicker());
+    controller.loadRequest(shopUri);
+  }
+
+  Future<void> _configureFilePicker() async {
+    if (controller.platform is AndroidWebViewController) {
+      final android = controller.platform as AndroidWebViewController;
+      await android.setAllowFileAccess(true);
+      await android.setAllowContentAccess(true);
+      await android.setOnShowFileSelector((params) async {
+        if (params.mode == FileSelectorMode.save) return <String>[];
+        return androidPicker.pickFile(
+          openMultiple: params.mode == FileSelectorMode.openMultiple,
+          acceptTypes: params.acceptTypes,
+        );
+      });
+    }
   }
 
   Future<bool> _handleBack() async {
