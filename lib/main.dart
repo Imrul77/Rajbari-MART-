@@ -1,7 +1,9 @@
-
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const RajbariMartApp());
 }
 
@@ -11,187 +13,124 @@ class RajbariMartApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'RAJBARI MART',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0755A5),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1457B8)),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: const ShopWebView(),
     );
   }
 }
 
-class Product {
-  final String name;
-  final String price;
-  final String image;
-  final bool comingSoon;
+class ShopWebView extends StatefulWidget {
+  const ShopWebView({super.key});
 
-  const Product({
-    required this.name,
-    required this.price,
-    required this.image,
-    this.comingSoon = false,
-  });
+  @override
+  State<ShopWebView> createState() => _ShopWebViewState();
 }
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+class _ShopWebViewState extends State<ShopWebView> {
+  late final WebViewController controller;
+  int progress = 0;
+  bool failed = false;
 
-  static const products = [
-    Product(
-      name: 'White Polo T-Shirt',
-      price: '৳550',
-      image: 'lib/white_polo.png',
-    ),
-    Product(
-      name: 'Beige Polo T-Shirt',
-      price: '৳550',
-      image: 'lib/beige_polo.png',
-    ),
-    Product(
-      name: '3 Polo T-Shirts Pack',
-      price: '৳999',
-      image: 'lib/three_polos.jpg',
-    ),
-    Product(
-      name: 'Black Polo T-Shirt',
-      price: '৳550',
-      image: 'lib/black_polo.png',
-    ),
-    Product(
-      name: 'শৈশবের স্মৃতি কটকটি',
-      price: 'শীঘ্রই আসছে',
-      image: 'lib/kottokti.png',
-      comingSoon: true,
-    ),
-  ];
+  static final Uri shopUri = Uri.parse('https://rajbarimart.floot.app');
+
+  @override
+  void initState() {
+    super.initState();
+    controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFFF7F9FC))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (value) => setState(() => progress = value),
+          onPageStarted: (_) => setState(() { failed = false; progress = 0; }),
+          onPageFinished: (_) => setState(() => progress = 100),
+          onWebResourceError: (error) {
+            if (error.isForMainFrame == true) setState(() => failed = true);
+          },
+          onNavigationRequest: (request) async {
+            final uri = Uri.tryParse(request.url);
+            if (uri == null) return NavigationDecision.prevent;
+            if (uri.scheme == 'http' || uri.scheme == 'https') {
+              return NavigationDecision.navigate;
+            }
+            if (uri.scheme == 'tel' || uri.scheme == 'mailto' ||
+                uri.scheme == 'sms' || uri.scheme == 'whatsapp') {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            }
+            return NavigationDecision.prevent;
+          },
+        ),
+      )
+      ..loadRequest(shopUri);
+  }
+
+  Future<bool> _handleBack() async {
+    if (await controller.canGoBack()) {
+      await controller.goBack();
+      return false;
+    }
+    return true;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF0755A5),
-        foregroundColor: Colors.white,
-        title: const Text(
-          'RAJBARI MART',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.shopping_cart_outlined),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Image.asset(
-                    'lib/logo.png',
-                    height: 85,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.store, size: 65),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (!didPop) {
+          final shouldExit = await _handleBack();
+          if (shouldExit && mounted) Navigator.of(context).maybePop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF7F9FC),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              WebViewWidget(controller: controller),
+              if (progress < 100 && !failed)
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: LinearProgressIndicator(
+                    value: progress == 0 ? null : progress / 100,
+                    minHeight: 3,
+                    color: const Color(0xFF1457B8),
+                    backgroundColor: Colors.white,
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'RAJBARI MART',
-                    style: TextStyle(
-                      fontSize: 23,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0755A5),
+                ),
+              if (failed)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.wifi_off_rounded, size: 54, color: Color(0xFF1457B8)),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text('ইন্টারনেট চালু করে আবার চেষ্টা করুন।'),
+                        const SizedBox(height: 18),
+                        FilledButton.icon(
+                          onPressed: () => controller.loadRequest(shopUri),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('আবার চেষ্টা করুন'),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'আপনার পছন্দের কেনাকাটা, এখন আরও সহজ!',
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 22, 16, 12),
-              child: Text(
-                'আমাদের পণ্যসমূহ',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
-            ),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: products.length,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.68,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-              ),
-              itemBuilder: (context, index) {
-                final product = products[index];
-
-                return Card(
-                  color: Colors.white,
-                  clipBehavior: Clip.antiAlias,
-                  elevation: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(
-                        child: Image.asset(
-                          product.image,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.image_not_supported),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Column(
-                          children: [
-                            Text(
-                              product.name,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            Text(
-                              product.price,
-                              style: TextStyle(
-                                color: product.comingSoon
-                                    ? Colors.deepOrange
-                                    : const Color(0xFF0755A5),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 25),
-          ],
+            ],
+          ),
         ),
       ),
     );
