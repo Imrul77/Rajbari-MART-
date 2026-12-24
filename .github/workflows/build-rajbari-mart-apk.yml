@@ -40,18 +40,40 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          settings = Path("android/settings.gradle.kts")
-          source = settings.read_text()
-          source, count = re.subn(r'id\("com\.android\.application"\) version "[^"]+"', 'id("com.android.application") version "8.9.1"', source, count=1)
-          if count != 1:
-              raise SystemExit("Could not find Android Gradle Plugin version in settings.gradle.kts")
-          settings.write_text(source)
+          candidates = [
+              Path("android/settings.gradle"),
+              Path("android/settings.gradle.kts"),
+              Path("android/build.gradle"),
+              Path("android/build.gradle.kts"),
+          ]
+          changed = []
+          for path in candidates:
+              if not path.exists():
+                  continue
+              source = path.read_text()
+              updated = re.sub(
+                  r'(com\\.android\\.application["\\']?\\s*\\)?\\s*version\\s*["\\'])8\\.[0-9.]+(["\\'])',
+                  r'\\g<1>8.9.1\\2',
+                  source
+              )
+              updated = re.sub(
+                  r'(com\\.android\\.application["\\']?\\s*version\\s*["\\'])8\\.[0-9.]+(["\\'])',
+                  r'\\g<1>8.9.1\\2',
+                  updated
+              )
+              if updated != source:
+                  path.write_text(updated)
+                  changed.append(str(path))
+          all_gradle = "\\n".join(p.read_text() for p in candidates if p.exists())
+          if "com.android.application" not in all_gradle or "8.9.1" not in all_gradle:
+              raise SystemExit("Could not pin Android Gradle Plugin 8.9.1 in generated Gradle settings")
           wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
           source = wrapper.read_text()
-          source, count = re.subn(r'gradle-[0-9.]+-(?:all|bin)\.zip', 'gradle-8.11.1-all.zip', source, count=1)
+          source, count = re.subn(r'gradle-[0-9.]+-(?:all|bin)\\.zip', 'gradle-8.11.1-all.zip', source, count=1)
           if count != 1:
               raise SystemExit("Could not find Gradle distribution URL")
           wrapper.write_text(source)
+          print("Updated Android Gradle plugin in:", changed)
           PY
 
       - name: Set Android application ID
