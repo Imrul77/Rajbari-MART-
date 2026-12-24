@@ -21,10 +21,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Flutter (stable compatible toolchain)
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.24.5"
+          flutter-version: "3.32.8"
           channel: stable
           cache: true
 
@@ -33,8 +33,8 @@ jobs:
 
       - name: Set Android application ID
         run: |
-          sed -i 's/applicationId = "com.rajbarimart.rajbari_mart"/applicationId = "Rajbari.MART"/' android/app/build.gradle.kts
-          sed -i 's/namespace = "com.rajbarimart.rajbari_mart"/namespace = "com.rajbarimart.rajbari_mart"/' android/app/build.gradle.kts
+          sed -i 's/applicationId = "com.rajbarimart.rajbari_mart"/applicationId = "Rajbari.MART"/' android/app/build.gradle
+          grep -q 'applicationId = "Rajbari.MART"' android/app/build.gradle
 
       - name: Get dependencies
         run: flutter pub get
