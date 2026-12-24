@@ -15,24 +15,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Flutter
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter (stable compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: "3.24.5"
           channel: stable
+          cache: true
 
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name rajbari_mart --org com.rajbarimart .
 
       - name: Set Android application ID
         run: |
-          sed -i "s/applicationId = \"com.rajbarimart.rajbari_mart\"/applicationId = \"Rajbari.MART\"/" android/app/build.gradle.kts || true
-          sed -i "s/applicationId \"com.rajbarimart.rajbari_mart\"/applicationId \"Rajbari.MART\"/" android/app/build.gradle || true
+          sed -i 's/applicationId = "com.rajbarimart.rajbari_mart"/applicationId = "Rajbari.MART"/' android/app/build.gradle.kts
+          sed -i 's/namespace = "com.rajbarimart.rajbari_mart"/namespace = "com.rajbarimart.rajbari_mart"/' android/app/build.gradle.kts
 
       - name: Get dependencies
         run: flutter pub get
 
+      - name: Analyze app
+        run: flutter analyze
+
       - name: Build debug APK
-        run: flutter build apk --debug --android-skip-build-dependency-validation
+        run: flutter build apk --debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -40,3 +51,4 @@ jobs:
           name: rajbari-mart-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+          retention-days: 30
