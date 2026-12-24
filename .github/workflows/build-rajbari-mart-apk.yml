@@ -1,0 +1,42 @@
+name: Build RAJBARI MART APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android platform
+        run: flutter create --platforms=android --project-name rajbari_mart --org com.rajbarimart .
+
+      - name: Set Android application ID
+        run: |
+          sed -i "s/applicationId = \"com.rajbarimart.rajbari_mart\"/applicationId = \"Rajbari.MART\"/" android/app/build.gradle.kts || true
+          sed -i "s/applicationId \"com.rajbarimart.rajbari_mart\"/applicationId \"Rajbari.MART\"/" android/app/build.gradle || true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rajbari-mart-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
