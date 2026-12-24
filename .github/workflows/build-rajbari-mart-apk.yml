@@ -33,8 +33,17 @@ jobs:
 
       - name: Set Android application ID
         run: |
-          sed -i 's/applicationId = "com.rajbarimart.rajbari_mart"/applicationId = "Rajbari.MART"/' android/app/build.gradle
-          grep -q 'applicationId = "Rajbari.MART"' android/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          s, count = re.subn(r'applicationId\\s*=\\s*"[^"]+"', 'applicationId = "Rajbari.MART"', s, count=1)
+          if count != 1:
+              raise SystemExit("Could not locate applicationId in generated Gradle Kotlin file")
+          p.write_text(s)
+          print("Android applicationId configured")
+          PY
 
       - name: Get dependencies
         run: flutter pub get
