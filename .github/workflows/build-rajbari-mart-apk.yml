@@ -53,9 +53,10 @@ jobs:
           s = p.read_text()
           permission = '<uses-permission android:name="android.permission.INTERNET" />'
           if permission not in s:
-              s = s.replace('<manifest ', '<manifest ', 1)
               pos = s.find('>')
               s = s[:pos+1] + '\\n    ' + permission + s[pos+1:]
+          import re
+          s = re.sub(r'android:label="[^"]+"', 'android:label="RAJBARI MART"', s, count=1)
           p.write_text(s)
           PY
 
