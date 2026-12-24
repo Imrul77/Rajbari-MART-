@@ -83,9 +83,10 @@ class _ShopWebViewState extends State<ShopWebView> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
         if (!didPop) {
+          final navigator = Navigator.of(context);
           final shouldExit = await _handleBack();
           if (!mounted) return;
-          if (shouldExit) Navigator.of(context).maybePop();
+          if (shouldExit) navigator.maybePop();
         }
       },
       child: Scaffold(
