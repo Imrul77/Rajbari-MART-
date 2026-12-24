@@ -45,6 +45,20 @@ jobs:
           print("Android applicationId configured")
           PY
 
+      - name: Add internet permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          permission = '<uses-permission android:name="android.permission.INTERNET" />'
+          if permission not in s:
+              s = s.replace('<manifest ', '<manifest ', 1)
+              pos = s.find('>')
+              s = s[:pos+1] + '\\n    ' + permission + s[pos+1:]
+          p.write_text(s)
+          PY
+
       - name: Remove generated placeholder test
         run: rm -f test/widget_test.dart
 
