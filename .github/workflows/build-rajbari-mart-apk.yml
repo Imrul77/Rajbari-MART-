@@ -45,6 +45,9 @@ jobs:
           print("Android applicationId configured")
           PY
 
+      - name: Remove generated placeholder test
+        run: rm -f test/widget_test.dart
+
       - name: Get dependencies
         run: flutter pub get
 
