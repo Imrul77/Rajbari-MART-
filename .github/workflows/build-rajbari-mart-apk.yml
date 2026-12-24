@@ -38,7 +38,7 @@ jobs:
           import re
           p = Path("android/app/build.gradle.kts")
           s = p.read_text()
-          s, count = re.subn(r'applicationId\\s*=\\s*"[^"]+"', 'applicationId = "Rajbari.MART"', s, count=1)
+          s, count = re.subn(r'applicationId\s*=\s*"[^"]+"', 'applicationId = "Rajbari.MART"', s, count=1)
           if count != 1:
               raise SystemExit("Could not locate applicationId in generated Gradle Kotlin file")
           p.write_text(s)
