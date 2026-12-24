@@ -1,0 +1,9 @@
+{
+  "appId": "Rajbari.MART",
+  "appName": "RAJBARI MART",
+  "webDir": "www",
+  "server": {
+    "url": "https://rajbarimart.floot.app",
+    "cleartext": false
+  }
+}
