@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1769D2">
+  <meta name="description" content="RAJBARI MART — এক ঠিকানায় প্রয়োজনীয় সবকিছু। রাজবাড়ী থেকে সারা বাংলাদেশে অনলাইন কেনাকাটা।">
+  <title>RAJBARI MART | এক ঠিকানায় প্রয়োজনীয় সবকিছু</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#"><img src="assets/logo.png" alt="RAJBARI MART logo" onerror="this.style.display='none'"><span><b>RAJBARI MART</b><small>এক ঠিকানায় প্রয়োজনীয় সবকিছু</small></span></a>
+  <div class="header-actions"><button id="langBtn" class="text-btn">English</button><button id="cartBtn" class="cart-btn" aria-label="কার্ট">🛒 <span id="cartCount">0</span></button></div>
+</header>
+<main>
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">WELCOME TO RAJBARI MART</span><h1>আপনার পছন্দের কেনাকাটা<br>এখন হাতের মুঠোয়!</h1><p>রাজবাড়ী থেকে শুরু, সারা বাংলাদেশে পৌঁছানোর স্বপ্ন।</p><a href="#products" class="primary-btn">কেনাকাটা শুরু করুন <span>→</span></a></div>
+    <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="shopping-bag">🛍️</div><span class="float-tag tag-one">সহজ কেনাকাটা</span><span class="float-tag tag-two">সারা বাংলাদেশে</span></div>
+  </section>
+  <section class="trust-row"><div>🚚 <span><b>সারা বাংলাদেশে</b><small>কুরিয়ার ডেলিভারি</small></span></div><div>🛡️ <span><b>বিশ্বস্ত কেনাকাটা</b><small>যাচাইকৃত বিক্রেতা</small></span></div><div>💬 <span><b>সহজ যোগাযোগ</b><small>সরাসরি সহায়তা</small></span></div></section>
+  <section class="section">
+    <div class="section-heading"><div><span class="eyebrow">EXPLORE CATEGORIES</span><h2>ক্যাটাগরি অনুযায়ী কেনাকাটা</h2></div></div>
+    <div id="categories" class="categories">
+      <button class="category active" data-category="সব পণ্য"><span>🛍️</span>সব পণ্য</button>
+      <button class="category" data-category="খাবার"><span>🍪</span>খাবার</button>
+      <button class="category" data-category="আম বা ফল"><span>🥭</span>আম বা ফল</button>
+      <button class="category" data-category="পোশাক"><span>👕</span>পোশাক</button>
+      <button class="category" data-category="শিশুদের জন্য"><span>🧸</span>শিশুদের জন্য</button>
+      <button class="category" data-category="কসমেটিক"><span>💄</span>কসমেটিক</button>
+      <button class="category" data-category="গৃহস্থালি"><span>🏠</span>গৃহস্থালি</button>
+      <button class="category" data-category="ইলেকট্রনিক্স"><span>📱</span>ইলেকট্রনিক্স</button>
+    </div>
+  </section>
+  <section class="section products-section" id="products">
+    <div class="section-heading product-heading"><div><span class="eyebrow">OUR COLLECTION</span><h2>সব পণ্য</h2><p>আপনার প্রয়োজনীয় পণ্য খুঁজে নিন</p></div><label class="search"><span>⌕</span><input id="searchInput" placeholder="সার্চ করুন..." aria-label="পণ্য খুঁজুন"></label></div>
+    <div id="productGrid" class="product-grid"><div class="empty-state">পণ্য লোড হচ্ছে...</div></div>
+  </section>
+  <section class="bottom-cta"><div><span class="eyebrow">NEED HELP?</span><h2>কেনাকাটা নিয়ে কোনো প্রশ্ন আছে?</h2><p>আমাদের সঙ্গে সরাসরি যোগাযোগ করুন।</p></div><a class="primary-btn" href="https://wa.me/8801885723077" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ <span>↗</span></a></section>
+</main>
+<footer><div class="footer-brand"><b>RAJBARI MART</b><p>এক ঠিকানায় প্রয়োজনীয় সবকিছু</p></div><div><b>যোগাযোগ</b><a href="tel:+8801885723077">01885723077</a><a href="https://wa.me/8801885723077">WhatsApp</a></div><div><b>কেনাকাটা</b><a href="#categories">সকল ক্যাটাগরি</a><a href="#products">সব পণ্য</a></div><small class="copyright">© <span id="year"></span> RAJBARI MART. সর্বস্বত্ব সংরক্ষিত।</small></footer>
+<div id="cartDrawer" class="drawer-backdrop" aria-hidden="true"><aside class="drawer"><div class="drawer-head"><h2>আপনার কার্ট</h2><button id="closeCart" class="close-btn">✕</button></div><div id="cartItems" class="cart-items">কার্ট খালি।</div><div class="cart-total"><span>মোট</span><b id="cartTotal">৳০</b></div><button id="checkoutBtn" class="primary-btn full">WhatsApp-এ অর্ডার করুন</button></aside></div>
+<script type="module" src="app.js"></script>
+</body></html>
